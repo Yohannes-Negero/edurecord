@@ -1,0 +1,4 @@
+# Used only if you work with the Supabase CLI. Dashboard equivalent: Authentication > Sign In / Providers > turn OFF "Allow new users to sign up".
+[auth]
+enable_signup = false
+minimum_password_length = 8

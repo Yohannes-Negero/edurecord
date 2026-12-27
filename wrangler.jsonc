@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers static-assets deployment for the EduRecord website (no server code, only the built files).
+  "name": "edurecord",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Makes /app/director/people and other page addresses work when someone refreshes the page or opens a link directly.
+    "not_found_handling": "single-page-application"
+  }
+}
