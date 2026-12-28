@@ -6,3 +6,4 @@ dist
 .wrangler
 *.zip
 .DS_Store
+!.env.production
