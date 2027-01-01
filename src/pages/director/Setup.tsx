@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
-import { Badge, FormModal, Modal, Page, Sel, Table, Tabs, errMsg, must, secLabel, useConfirm, useList, useToast, type FieldDef } from "../../components/kit";
+import { Who, Badge, FormModal, Modal, Page, Sel, Table, Tabs, errMsg, must, secLabel, useConfirm, useList, useToast, type FieldDef } from "../../components/kit";
 
 const GRADES = [9, 10, 11, 12].map((g) => ({ v: String(g), l: `Grade ${g}` }));
 const STREAMS = [{ v: "natural", l: "Natural Science" }, { v: "social", l: "Social Science" }];
@@ -138,7 +138,7 @@ function Enrolments() {
         {sec && !loading && <span className="kt-badge b-off">{rows.length} enrolled</span>}</div>
       {!sec ? <div className="t ap-panel"><p className="ap-empty">Choose a section to see and manage its students.</p></div> :
         <Table loading={loading} rows={rows} empty="No students in this section yet. Click “Enrol students”." cols={[
-          { h: "Student no.", r: (r) => r.students?.student_no }, { h: "Name", r: (r) => <b>{r.students?.profiles?.full_name}</b> },
+          { h: "Student no.", r: (r) => r.students?.student_no }, { h: "Name", r: (r) => <Who name={r.students?.profiles?.full_name ?? "?"} /> },
           { h: "Actions", r: (r) => <Btn onClick={() => remove(r)}>Remove</Btn> }]} />}
       {add && cur && <BulkEnrol section={cur} onClose={() => setAdd(false)} onDone={reload} />}
     </>

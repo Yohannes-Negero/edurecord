@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { Icon } from "../../components/ui";
-import { Badge, FormModal, Page, Pager, SecretModal, Sel, Table, Tabs, callAdmin, errMsg, secLabel, useConfirm, useDebounced, useList, useToast, must, type FieldDef } from "../../components/kit";
+import { RowMenu, Who, Badge, FormModal, Page, Pager, SecretModal, Sel, Table, Tabs, callAdmin, errMsg, secLabel, useConfirm, useDebounced, useList, useToast, must, type FieldDef } from "../../components/kit";
 
 type Kind = "student" | "teacher" | "director" | "parent";
 const PS = 10, NONE = "00000000-0000-0000-0000-000000000000";
@@ -128,16 +128,13 @@ export default function People() {
         <Sel label="Status" value={status} onChange={setStatus} options={[{ v: "active", l: "Active" }, { v: "inactive", l: "Inactive" }, { v: "all", l: "All" }]} />
         {kind === "student" && <Sel label="Section" value={section} onChange={setSection} all="All sections" options={sections.rows.map((s: any) => ({ v: s.id, l: `${secLabel(s)} (${s.academic_years?.name})` }))} />}
       </div>
-      <Table loading={loading} rows={rows} empty={`No ${label}s found.`} cols={[
+      <Table nowrap loading={loading} rows={rows} empty={`No ${label}s found.`} cols={[
         ...(kind === "student" || kind === "teacher" ? [{ h: kind === "student" ? "Student no." : "Staff no.", r: (r: any) => r.no }] : []),
-        { h: "Name", r: (r: any) => <b>{r.name}</b> }, { h: "Email", r: (r: any) => r.email || "–" }, { h: "Phone", r: (r: any) => r.phone || "–" },
+        { h: "Name", r: (r: any) => <Who name={r.name} /> }, { h: "Email", r: (r: any) => r.email || "–" }, { h: "Phone", cls: "hide-md", r: (r: any) => r.phone || "–" },
         ...(kind === "student" ? [{ h: "Section", r: (r: any) => r.secs || "Not enrolled" }] : []),
         ...(kind === "parent" ? [{ h: "Children", r: (r: any) => (r.kids?.length ? r.kids.map((k: any) => `${k.name} (${k.no})`).join(", ") : "None linked") }] : []),
-        { h: "Status", r: (r: any) => <Badge kind={r.active ? "ok" : "off"}>{r.active ? "Active" : "Inactive"}</Badge> }, { h: "Last sign-in", r: (r: any) => (r.last ? new Date(r.last).toLocaleDateString() : "Never") },
-        { h: "Actions", r: (r: any) => <div className="kt-acts">
-          <button className="btn btn-w kt-mini" onClick={() => setEdit(r)}>Edit</button>
-          <button className="btn btn-w kt-mini" onClick={() => resetPw(r)}>Reset password</button>
-          <button className="btn btn-w kt-mini" onClick={() => toggleActive(r)}>{r.active ? "Deactivate" : "Reactivate"}</button></div> }]} />
+        { h: "Status", r: (r: any) => <Badge kind={r.active ? "ok" : "off"}>{r.active ? "Active" : "Inactive"}</Badge> }, { h: "Last sign-in", cls: "hide-md", r: (r: any) => (r.last ? new Date(r.last).toLocaleDateString() : "Never") },
+        { h: "", r: (r: any) => <RowMenu items={[{ label: "Edit", onClick: () => setEdit(r) }, { label: "Reset password", onClick: () => void resetPw(r) }, { label: r.active ? "Deactivate" : "Reactivate", danger: r.active, onClick: () => void toggleActive(r) }]} /> }]} />
       <Pager page={page} size={PS} total={total} onPage={setPage} />
       {edit && <FormModal key={edit === "new" ? "new" : edit.id} title={edit === "new" ? `Add ${label}` : `Edit ${edit.name}`} fields={fields}
         initial={edit === "new" ? { relationship: "Mother" } : { full_name: edit.name, phone: edit.phone ?? "", background: edit.background ?? "", children: (edit.kids ?? []).map((k: any) => k.no).join(", ") }}

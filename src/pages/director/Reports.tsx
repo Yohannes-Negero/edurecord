@@ -2,7 +2,7 @@ import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { download, stamp, toCsv } from "../../lib/csv";
 import { Icon, Logo } from "../../components/ui";
-import { Badge, Page, Sel, Table, must, rateKind, secLabel, useList, useToast } from "../../components/kit";
+import { Who, Badge, Page, Sel, Table, must, rateKind, secLabel, useList, useToast } from "../../components/kit";
 
 type Student = { student_no: number; name: string; average: number | null; rating: string | null; rank: number | null; subjects: { subject: string; scaled: number | null; published: boolean; rating: string | null; assessments: { name: string; max: number; score: number | null }[] }[] };
 type Report = { size: number; rows: Student[] };
@@ -51,7 +51,7 @@ export default function Reports() {
         <button className="btn btn-w" disabled={!report?.rows.length} onClick={() => setCards(true)}><Icon n="print" />Report cards…</button></div>
 
       <div className="noprint"><Table loading={rep.loading} rows={report?.rows ?? []} empty={secs.rows.length ? "No students or no results for this section yet." : "There are no sections in this year yet."} cols={[
-        { h: "Rank", r: (r: Student) => r.rank ?? "–" }, { h: "Student no.", r: (r: Student) => r.student_no }, { h: "Name", r: (r: Student) => <b>{r.name}</b> },
+        { h: "Rank", r: (r: Student) => r.rank ?? "–" }, { h: "Student no.", r: (r: Student) => r.student_no }, { h: "Name", r: (r: Student) => <Who name={r.name} /> },
         { h: "Subjects", r: (r: Student) => r.subjects.length }, { h: "Average", r: (r: Student) => r.average ?? "–" },
         { h: "Rating", r: (r: Student) => (r.rating ? <Badge kind={rateKind(Number(r.average))}>{r.rating}</Badge> : "–") }]} /></div>
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../lib/auth";
-import { Badge, Modal, Page, Sel, Table, errMsg, must, sendNotify, useList, useToast } from "../../components/kit";
+import { Who, Badge, Modal, Page, Sel, Table, errMsg, must, sendNotify, useList, useToast } from "../../components/kit";
 
 export default function Support() {
   const { profile } = useAuth(); const toast = useToast();
@@ -18,7 +18,7 @@ export default function Support() {
     <Page title="Support inbox" sub="Questions from teachers and students.">
       <div className="kt-bar"><Sel label="Status" value={status} onChange={setStatus} all="All tickets" options={[{ v: "open", l: "Open" }, { v: "answered", l: "Answered" }, { v: "closed", l: "Closed" }]} /></div>
       <Table loading={loading} rows={rows} empty="No tickets here." cols={[
-        { h: "From", r: (r) => <b>{r.profiles?.full_name}</b> }, { h: "Subject", r: (r) => r.subject },
+        { h: "From", r: (r) => <Who name={r.profiles?.full_name ?? "?"} /> }, { h: "Subject", r: (r) => r.subject },
         { h: "Status", r: (r) => <Badge kind={r.status === "open" ? "warn" : r.status === "answered" ? "ok" : "off"}>{r.status}</Badge> },
         { h: "Sent", r: (r) => new Date(r.created_at).toLocaleString() },
         { h: "", r: (r) => <button className="btn btn-w kt-mini" onClick={() => setOpen(r)}>{r.status === "open" ? "Reply" : "View"}</button> }]} />

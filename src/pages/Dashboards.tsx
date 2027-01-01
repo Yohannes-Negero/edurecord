@@ -6,6 +6,7 @@ import { useLive } from "../lib/live";
 import { BarList, Columns, Donut, LiveBadge, Meter, RATING_COLORS } from "../components/charts";
 import { Icon, ErrorBox, Spinner } from "../components/ui";
 import { ENT, VERB } from "./director/Audit";
+import { Banner } from "../components/kit";
 
 type Stats = { students: number; teachers: number; sections: number; subjects: number; per_grade: { grade: number; students: number }[] };
 type Ov = { classes: { total: number; published: number; locked: number }; grading: { expected: number; graded: number }; dist: Record<string, number> | null; by_grade: { grade: number; avg: number }[]; unenrolled: number; sections_without_teacher: number; open_tickets: number };
@@ -31,14 +32,12 @@ export function DirectorHome() {
   const dist = ov?.dist ?? {}; const distTotal = Object.values(dist).reduce((a, b) => a + b, 0);
   return (
     <>
-      <div className="kt-ph"><div><h1 className="ap-h1" style={{ marginBottom: 6 }}>Hello, {profile!.full_name.split(/\s+/)[0]}</h1><p className="ap-sub" style={{ marginBottom: 0 }}>Here is your school at a glance.</p></div>
-        <div className="kt-acts"><LiveBadge updated={updated} /></div></div>
-      <div className="kt-acts" style={{ marginBottom: 22 }}>
+      <Banner title={<>Hello, {profile!.full_name.split(/\s+/)[0]}</>} sub={<>Here is your school at a glance.</>}><LiveBadge updated={updated} />
         <Link className="btn btn-c" to="/app/director/setup?tab=assign">Assign teachers to classes</Link>
         <Link className="btn btn-w" to="/app/director/people?kind=teacher">Add a teacher</Link>
         <Link className="btn btn-w" to="/app/director/people?kind=student">Add a student</Link>
         <Link className="btn btn-w" to="/app/director/setup?tab=enrol">Enrol students</Link>
-      </div>
+      </Banner>
       {loading && <div className="ap-center"><Spinner /></div>}
       {error && <ErrorBox>Could not load the dashboard. Check that the database setup finished.</ErrorBox>}
       {st && ov && <>

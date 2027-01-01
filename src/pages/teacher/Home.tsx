@@ -5,7 +5,7 @@ import { useAuth } from "../../lib/auth";
 import { useLive } from "../../lib/live";
 import { BarList, Columns, LiveBadge, RATING_COLORS } from "../../components/charts";
 import { Icon, Spinner, ErrorBox } from "../../components/ui";
-import { Sel, must, useList } from "../../components/kit";
+import { Banner, Sel, must, useList } from "../../components/kit";
 import { TodayPanel } from "../../components/TimetableView";
 
 type Cls = { assignment_id: string; subject: string; section: string; students: number; assessments: number; expected: number; graded: number; avg: number | null; published: boolean; locked: boolean; dist: Record<string, number> };
@@ -28,8 +28,7 @@ export default function TeacherHome() {
   const kpi = (label: string, n: string | number, color: string, icon: string) => <div className="t stat" style={{ "--acc": color } as CSSProperties}><span className="stat-i"><Icon n={icon} /></span><div><div className="ap-n">{n}</div><div className="ap-empty">{label}</div></div></div>;
   return (
     <>
-      <div className="kt-ph"><div><h1 className="ap-h1" style={{ marginBottom: 6 }}>Hello, {profile!.full_name.split(/\s+/)[0]}</h1><p className="ap-sub" style={{ marginBottom: 0 }}>Your classes and grading progress at a glance.</p></div>
-        <div className="kt-acts"><LiveBadge updated={updated} /><Link className="btn btn-c" to="/app/teacher/scores">Enter scores</Link></div></div>
+      <Banner title={<>Hello, {profile!.full_name.split(/\s+/)[0]}</>} sub={<>Your classes and grading progress at a glance.</>}><LiveBadge updated={updated} /><Link className="btn btn-c" to="/app/teacher/scores">Enter scores</Link></Banner>
       <div className="kt-bar"><Sel label="Term" value={termId} onChange={(v) => { setTerm(v); setPick(""); }} options={terms.rows.map((t: any) => ({ v: t.id, l: `${t.name} (${t.academic_years?.name})${t.is_active ? " · active" : ""}` }))} /></div>
       <TodayPanel />
       {error && <ErrorBox>{error}</ErrorBox>}

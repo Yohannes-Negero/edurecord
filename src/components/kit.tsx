@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { supabase } from "../lib/supabase";
-import { ErrorBox, Spinner } from "./ui";
+import { ErrorBox, Icon, Spinner } from "./ui";
 
 /* ---------- errors, data helpers ---------- */
 export function errMsg(e: any, verb = "save"): string {
@@ -91,15 +91,34 @@ export function Tabs({ tabs, value, onChange }: { tabs: [string, string][]; valu
   return <div className="kt-tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={value === k} className="kt-tab" onClick={() => onChange(k)}>{l}</button>)}</div>;
 }
 export const Badge = ({ kind, children }: { kind: "ok" | "off" | "warn" | "lock"; children: ReactNode }) => <span className={"kt-badge b-" + kind}>{children}</span>;
-export type Col = { h: string; r: (x: any) => ReactNode };
-export function Table({ cols, rows, loading, empty }: { cols: Col[]; rows: any[]; loading?: boolean; empty: string }) {
+export type Col = { h: string; r: (x: any) => ReactNode; cls?: string };
+export function Table({ cols, rows, loading, empty, nowrap }: { cols: Col[]; rows: any[]; loading?: boolean; empty: string; nowrap?: boolean }) {
   return (
-    <div className="kt-tw"><table className="kt-t"><thead><tr>{cols.map((c) => <th key={c.h}>{c.h}</th>)}</tr></thead>
+    <div className="kt-tw"><table className={"kt-t" + (nowrap ? " kt-nw" : "")}><thead><tr>{cols.map((c) => <th key={c.h} className={c.cls}>{c.h}</th>)}</tr></thead>
       <tbody>{loading ? <tr><td colSpan={cols.length} className="kt-empty"><Spinner /></td></tr>
-        : rows.length === 0 ? <tr><td colSpan={cols.length} className="kt-empty">{empty}</td></tr>
-        : rows.map((r, i) => <tr key={r.id ?? i}>{cols.map((c) => <td key={c.h}>{c.r(r)}</td>)}</tr>)}</tbody></table></div>
+        : rows.length === 0 ? <tr><td colSpan={cols.length} className="kt-empty"><span className="kt-ei"><Icon n="book" /></span><div>{empty}</div></td></tr>
+        : rows.map((r, i) => <tr key={r.id ?? i}>{cols.map((c) => <td key={c.h} className={c.cls}>{c.r(r)}</td>)}</tr>)}</tbody></table></div>
   );
 }
+/** A compact "Actions" menu for table rows. */
+export function RowMenu({ items }: { items: { label: string; onClick: () => void; danger?: boolean }[] }) {
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null); const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pos) return;
+    const close = () => setPos(null);
+    const down = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) close(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    document.addEventListener("mousedown", down); document.addEventListener("keydown", key); window.addEventListener("scroll", close, true); window.addEventListener("resize", close);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); window.removeEventListener("scroll", close, true); window.removeEventListener("resize", close); };
+  }, [pos]);
+  return (
+    <div className="rm" ref={ref}>
+      <button className="btn btn-w kt-mini" aria-haspopup="menu" aria-expanded={!!pos} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setPos(pos ? null : { top: r.bottom + 6, left: Math.max(8, r.right - 190) }); }}>Actions ▾</button>
+      {pos && <div className="rm-m" role="menu" style={{ top: pos.top, left: pos.left }}>{items.map((i) => <button key={i.label} role="menuitem" className={i.danger ? "danger" : ""} onClick={() => { setPos(null); i.onClick(); }}>{i.label}</button>)}</div>}
+    </div>
+  );
+}
+
 export function Pager({ page, size, total, onPage }: { page: number; size: number; total: number; onPage: (p: number) => void }) {
   const pages = Math.max(1, Math.ceil(total / size));
   return <div className="kt-pg"><span>{total} in total</span><div className="kt-acts">
@@ -171,4 +190,21 @@ export async function sendNotify(body: Record<string, unknown>, toast: (m: strin
   if (data.error) { toast(`Saved. Emails were not sent: ${data.error}.`, "err"); return; }
   if (data.sent > 0) toast(`Emailed ${data.sent} ${data.sent === 1 ? "person" : "people"}${data.stopped ? `, then stopped because ${data.stopped}. Everyone can still see it in the portal` : ""}.`, data.stopped ? "err" : "ok");
   else if (data.stopped) toast(`Saved. No emails were sent because ${data.stopped}. Everyone can still see it in the portal.`, "err");
+}
+
+const PAL = ["#2457D6", "#0891B2", "#0E8F6E", "#B7791F", "#C0341D", "#475569"];
+/** Round avatar with the person's initials and a colour that stays the same for the same name. */
+export function Avatar({ name, size = 34 }: { name: string; size?: number }) {
+  const ini = (name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const c = PAL[[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PAL.length];
+  return <span className="av" aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.38, background: `color-mix(in srgb, ${c} 16%, transparent)`, color: c }}>{ini}</span>;
+}
+export const Who = ({ name, sub }: { name: string; sub?: string }) => <span className="who"><Avatar name={name} /><span><b>{name}</b>{sub && <small>{sub}</small>}</span></span>;
+/** The welcome banner at the top of each dashboard. */
+export function Banner({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="bn"><div className="bn-in">
+      <div><div className="bn-date">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>
+      <div className="bn-act">{children}</div></div></div>
+  );
 }

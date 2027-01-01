@@ -5,7 +5,7 @@ import { useAuth } from "../../lib/auth";
 import { useLive } from "../../lib/live";
 import { BarList, Line, LiveBadge } from "../../components/charts";
 import { Icon, Spinner, ErrorBox } from "../../components/ui";
-import { must, secLabel, useList } from "../../components/kit";
+import { Banner, must, secLabel, useList } from "../../components/kit";
 import { TodayPanel } from "../../components/TimetableView";
 
 const colorFor = (n: number) => (n >= 80 ? "#0E8F6E" : n >= 70 ? "#2457D6" : n >= 60 ? "#0891B2" : n >= 50 ? "#E8A317" : "#C0341D");
@@ -23,9 +23,7 @@ export default function StudentHome() {
   const kpi = (label: string, n: string | number, color: string, icon: string) => <div className="t stat" style={{ "--acc": color } as CSSProperties}><span className="stat-i"><Icon n={icon} /></span><div><div className="ap-n">{n}</div><div className="ap-empty">{label}</div></div></div>;
   return (
     <>
-      <div className="kt-ph"><div><h1 className="ap-h1" style={{ marginBottom: 6 }}>Hello, {profile!.full_name.split(/\s+/)[0]}</h1>
-        <p className="ap-sub" style={{ marginBottom: 0 }}>{sec ? `${secLabel(sec)} · ${sec.academic_years?.name}` : enr.loading ? "" : "You are not enrolled in a section yet. Please ask your director."}</p></div>
-        <div className="kt-acts"><LiveBadge updated={updated} /><Link className="btn btn-c" to="/app/student/results">View my results</Link></div></div>
+      <Banner title={<>Hello, {profile!.full_name.split(/\s+/)[0]}</>} sub={<>{sec ? `${secLabel(sec)} · ${sec.academic_years?.name}` : enr.loading ? "" : "You are not enrolled in a section yet. Please ask your director."}</>}><LiveBadge updated={updated} /><Link className="btn btn-c" to="/app/student/results">View my results</Link></Banner>
       <TodayPanel />
       {error && <ErrorBox>{error}</ErrorBox>}
       {loading ? <div className="ap-center"><Spinner /></div> : (<>

@@ -6,7 +6,7 @@ import { useLive } from "../../lib/live";
 import { useChildren } from "../../lib/children";
 import { BarList, Line, LiveBadge } from "../../components/charts";
 import { Icon, Spinner, ErrorBox } from "../../components/ui";
-import { Sel, must, useList } from "../../components/kit";
+import { Banner, Sel, must, useList } from "../../components/kit";
 import { TodayPanel } from "../../components/TimetableView";
 
 const colorFor = (n: number) => (n >= 80 ? "#0E8F6E" : n >= 70 ? "#2457D6" : n >= 60 ? "#0891B2" : n >= 50 ? "#E8A317" : "#C0341D");
@@ -25,9 +25,7 @@ export default function ParentHome() {
   if (!cl && children.length === 0) return (<><h1 className="ap-h1">Hello, {profile!.full_name.split(/\s+/)[0]}</h1><div className="t ap-panel" style={{ marginTop: 18 }}><p className="ap-empty">No children are linked to your account yet. Please contact the school office so they can link your account to your child.</p></div></>);
   return (
     <>
-      <div className="kt-ph"><div><h1 className="ap-h1" style={{ marginBottom: 6 }}>Hello, {profile!.full_name.split(/\s+/)[0]}</h1>
-        <p className="ap-sub" style={{ marginBottom: 0 }}>{child ? `${child.full_name}${child.section ? " · " + child.section : ""}` : ""}</p></div>
-        <div className="kt-acts"><LiveBadge updated={updated} /><Link className="btn btn-c" to="/app/parent/results">View results</Link></div></div>
+      <Banner title={<>Hello, {profile!.full_name.split(/\s+/)[0]}</>} sub={<>{child ? `${child.full_name}${child.section ? " · " + child.section : ""}` : ""}</>}><LiveBadge updated={updated} /><Link className="btn btn-c" to="/app/parent/results">View results</Link></Banner>
       {children.length > 1 && <div className="kt-bar"><Sel label="Child" value={child?.student_id ?? ""} onChange={pick} options={children.map((c) => ({ v: c.student_id, l: c.full_name }))} /></div>}
       {id && <TodayPanel studentId={id} />}
       {error && <ErrorBox>{error}</ErrorBox>}

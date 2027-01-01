@@ -126,3 +126,10 @@ Run in this order:
 - Parents: People > Parents (add, link children by student number, CSV import). Parents see only their linked children: dashboard, results and printable report card, timetable, announcements, support. Parents also receive results and announcement emails.
 - Timetable: Director > Timetable (School periods, then the weekly grid per section; double-booked teachers or sections are refused). Teachers, students and parents have a Timetable page and a "Today's classes" card.
 - Deployment: see DEPLOY.md (GitHub, then Cloudflare). `wrangler.jsonc` is already set up.
+
+---
+# Update: professional redesign (no database changes)
+Only website files changed. Copy the project over your folder, test with `npm run dev`, then publish:
+`git add .`  `git commit -m "Redesign"`  `git push`   (Cloudflare rebuilds automatically).
+- Homepage: announcement bar, product showcase, four-portal tour, 12 features, report card showcase, security, FAQ, rich footer.
+- Portal: welcome banners, grouped and collapsible menu, breadcrumbs, term chip, avatars, Actions menus, better empty states.
